@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b10">
+<title>XСORTEX SoundDrop</title>
+<style>
+:root{color-scheme:dark;--bg:#070b10;--panel:rgba(17,29,38,.88);--line:rgba(98,245,232,.23);--cyan:#62f5e8;--muted:#91a5ad;--white:#eaffff;--red:#ff7f8a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -8%,#164047 0,transparent 46%),var(--bg);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:560px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 15px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.brand{font-weight:850;letter-spacing:.13em;font-size:16px}.brand span{color:var(--cyan)}.status{font-size:10px;letter-spacing:.1em;color:var(--cyan);border:1px solid var(--line);border-radius:99px;padding:7px 9px}
+.hero,.card{border:1px solid var(--line);background:var(--panel);border-radius:21px;padding:17px;margin:12px 0;box-shadow:0 10px 32px #0005;backdrop-filter:blur(16px)}
+.hero{background:linear-gradient(145deg,rgba(20,65,69,.75),rgba(9,17,24,.94))}.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:.2em}h1{font-size:28px;line-height:1.04;margin:9px 0}h2{font-size:13px;letter-spacing:.1em;margin:0 0 12px;color:var(--cyan)}p{color:var(--muted);font-size:13px;line-height:1.5;margin:8px 0}
+.field{width:100%;border:1px solid rgba(130,190,195,.25);border-radius:13px;background:#071117;color:var(--white);padding:13px;font:inherit;outline:none}.field:focus{border-color:var(--cyan)}textarea.field{min-height:86px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:10px}.btn{border:1px solid var(--line);background:#17363d;color:var(--white);padding:12px 10px;border-radius:13px;font:650 13px system-ui;flex:1}.btn.primary{background:linear-gradient(120deg,#65f4e4,#269c9b);color:#00191a;border:0}.btn.danger{border-color:#713b46;background:#321c25;color:#ffdce0}.btn:disabled{opacity:.45}
+.small{font-size:11px;color:var(--muted)}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 8px;color:var(--cyan);font-size:10px;margin:3px 4px 0 0}
+.msg{background:#071117;border:1px solid rgba(140,190,195,.14);border-radius:13px;padding:11px;margin:8px 0;overflow-wrap:anywhere}.msg small{display:block;color:var(--cyan);font-size:10px;margin-bottom:5px}.empty{text-align:center;color:var(--muted);padding:18px 4px;font-size:13px}
+#lockScreen{min-height:68vh;display:flex;flex-direction:column;justify-content:center}.hidden{display:none!important}.meter{height:5px;border-radius:8px;background:#14252a;overflow:hidden;margin-top:12px}.meter>i{display:block;width:0;height:100%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+footer{text-align:center;color:#71858d;font-size:10px;line-height:1.5;margin:20px 8px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">𝕏ℂ𝕆ℝ𝕋𝔼𝕏 <span>/ SOUNDDROP</span></div><div class="status" id="topStatus">● READY</div></header>
+
+<section id="lockScreen" class="hero hidden">
+ <div class="eyebrow">PRIVATE MESSAGE VAULT</div>
+ <h1>Сообщения<br>заблокированы</h1>
+ <p>Введите PIN-код, чтобы открыть зашифрованные сообщения на этом телефоне.</p>
+ <input id="unlockPin" class="field" inputmode="numeric" autocomplete="current-password" type="password" maxlength="12" placeholder="PIN-код (4–12 цифр)">
+ <div class="row"><button class="btn primary" id="unlockBtn">РАЗБЛОКИРОВАТЬ</button></div>
+ <p id="lockError" class="small"></p>
+</section>
+
+<div id="app">
+<section class="hero">
+ <div class="eyebrow">ACOUSTIC DATA MODEM · FSK</div>
+ <h1>Передавай<br>сообщения звуком.</h1>
+ <p>Телефон A воспроизводит цифровой сигнал. Телефон B записывает его микрофоном и восстанавливает текст. Интернет не нужен.</p>
+ <span class="pill">1800 / 2400 Hz FSK</span><span class="pill">CRC-16</span><span class="pill">UTF-8</span>
+</section>
+
+<section class="card">
+ <h2>01 / ПЕРЕДАТЬ СООБЩЕНИЕ</h2>
+ <textarea id="outText" class="field" maxlength="120" placeholder="Введи короткое сообщение…"></textarea>
+ <div class="row"><button class="btn primary" id="sendBtn">▶ ПЕРЕДАТЬ ЗВУКОМ</button><button class="btn" id="demoBtn">ДЕМО</button></div>
+ <p class="small">До 120 байт UTF-8. Во время передачи держи телефоны рядом, динамик направь к микрофону второго телефона.</p>
+ <div class="meter"><i id="txMeter"></i></div>
+ <p id="txStatus" class="small">Готов к передаче.</p>
+</section>
+
+<section class="card">
+ <h2>02 / ПРИНЯТЬ СООБЩЕНИЕ</h2>
+ <p>На принимающем телефоне нажми запись, затем передай сигнал с другого телефона. После завершения нажми остановку.</p>
+ <button class="btn primary" id="recordBtn">● НАЧАТЬ ЗАПИСЬ С МИКРОФОНА</button>
+ <p id="rxStatus" class="small">Ожидание записи.</p>
+ <p class="small">Разреши доступ к микрофону. Для микрофона браузеру может потребоваться HTTPS или локальный защищённый контекст.</p>
+</section>
+
+<section class="card">
+ <h2>03 / ЗАЩИТА PIN-КОДОМ</h2>
+ <p id="pinState">PIN-код выключен. Сообщения хранятся на устройстве без шифрования.</p>
+ <input id="pinInput" class="field" inputmode="numeric" type="password" maxlength="12" placeholder="Новый PIN (4–12 цифр)">
+ <div class="row"><button class="btn primary" id="setPinBtn">ВКЛЮЧИТЬ / СМЕНИТЬ PIN</button><button class="btn danger" id="disablePinBtn">ОТКЛЮЧИТЬ</button></div>
+ <div class="row"><button class="btn" id="lockBtn">ЗАБЛОКИРОВАТЬ СЕЙЧАС</button></div>
+ <p class="small">PIN шифрует сохранённые сообщения на этом телефоне (AES-GCM + PBKDF2). Для чтения на другом телефоне PIN тоже нужно будет знать, но сам радиосигнал в этой версии пока не зашифрован.</p>
+</section>
+
+<section class="card">
+ <h2>04 / ПРИНЯТЫЕ СООБЩЕНИЯ <span id="msgCount" class="small"></span></h2>
+ <div id="inbox"><div class="empty">Пока нет сообщений.</div></div>
+ <div class="row"><button class="btn" id="exportBtn">ЭКСПОРТ</button><button class="btn danger" id="clearBtn">УДАЛИТЬ ВСЁ</button></div>
+</section>
+</div>
+<footer>XСORTEX SOUNDDROP · PROTOTYPE 0.2<br>Акустический модем: 2-FSK · преамбула · синхрослово · длина · CRC-16</footer>
+</main>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const DBKEY='xcortex_sounddrop_v02';
+const SYMBOL=0.025, TX0=1800, TX1=2400, RX_RATE=8000, MAX_BYTES=120;
+let db={pin:null,messages:[]}, masterKey=null, locked=false, audioCtx=null, recorder=null, chunks=[], stream=null, txSource=null, txRaf=0;
+try { const x=JSON.parse(localStorage.getItem(DBKEY)||'null'); if(x&&Array.isArray(x.messages)) db=x; } catch(e){}
+function saveDB(){localStorage.setItem(DBKEY,JSON.stringify(db));}
+function bytesToB64(b){let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
+function b64ToBytes(s){const x=atob(s),b=new Uint8Array(x.length);for(let i=0;i<x.length;i++)b[i]=x.charCodeAt(i);return b}
+function rand(n){return crypto.getRandomValues(new Uint8Array(n))}
+async function derive(pin,salt){
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptText(text,key){
+ const iv=rand(12), data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text));
+ return {iv:bytesToB64(iv),data:bytesToB64(new Uint8Array(data))};
+}
+async function decryptText(item,key){
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(item.iv)},key,b64ToBytes(item.data));
+ return new TextDecoder().decode(plain);
+}
+function setStatus(id,s){$(id).textContent=s}
+function showApp(){
+ $('lockScreen').classList.add('hidden');$('app').classList.remove('hidden');
+ $('topStatus').textContent='● UNLOCKED';renderInbox();updatePinState();
+}
+function showLocked(){
+ locked=true;masterKey=null;$('app').classList.add('hidden');$('lockScreen').classList.remove('hidden');
+ $('topStatus').textContent='● LOCKED';$('unlockPin').value='';$('lockError').textContent='';
+}
+function updatePinState(){
+ $('pinState').textContent=db.pin?'PIN включён. Сохранённые сообщения зашифрованы на этом устройстве.':'PIN-код выключен. Сообщения хранятся на устройстве без шифрования.';
+ $('disablePinBtn').disabled=!db.pin;
+ $('lockBtn').disabled=!db.pin;
+}
+async function unlock(pin){
+ if(!db.pin){showApp();return}
+ const key=await derive(pin,b64ToBytes(db.pin.salt));
+ const marker=await decryptText({iv:db.pin.iv,data:db.pin.check},key);
+ if(marker!=='XCORTEX-SOUNDDROP-VAULT')throw new Error('Неверный PIN');
+ masterKey=key;locked=false;showApp();
+}
+async function storeMessage(text){
+ const item={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),time:Date.now()};
+ if(db.pin){
+  if(!masterKey)throw new Error('Сначала разблокируй хранилище PIN-кодом');
+  const enc=await encryptText(text,masterKey);item.iv=enc.iv;item.data=enc.data;
+ }else item.text=text;
+ db.messages.push(item);saveDB();await renderInbox();
+}
+async function renderInbox(){
+ const box=$('inbox');box.innerHTML='';$('msgCount').textContent='('+db.messages.length+')';
+ if(!db.messages.length){box.innerHTML='<div class="empty">Пока нет сообщений.</div>';return}
+ for(const m of [...db.messages].reverse()){
+  const el=document.createElement('div');el.className='msg';
+  const sm=document.createElement('small');sm.textContent=new Date(m.time).toLocaleString();
+  const body=document.createElement('div');
+  try{body.textContent=db.pin?await decryptText(m,masterKey):m.text}
+  catch(e){body.textContent='Не удалось расшифровать сообщение';body.style.color='var(--red)'}
+  el.append(sm,body);box.append(el);
+ }
+}
+async function setNewPin(pin){
+ if(!/^\d{4,12}$/.test(pin))throw new Error('PIN должен содержать от 4 до 12 цифр.');
+ if(!crypto.subtle)throw new Error('Шифрование недоступно в этом контексте. Открой файл через защищённый контекст HTTPS/localhost.');
+ const salt=rand(16),key=await derive(pin,salt),check=await encryptText('XCORTEX-SOUNDDROP-VAULT',key);
+ const converted=[];
+ for(const m of db.messages){
+  let plain=db.pin?await decryptText(m,masterKey):m.text;
+  const enc=await encryptText(plain,key);
+  converted.push({id:m.id,time:m.time,iv:enc.iv,data:enc.data});
+ }
+ db.messages=converted;db.pin={salt:bytesToB64(salt),iv:check.iv,check:check.data};masterKey=key;saveDB();showApp();
+}
+async function disablePin(){
+ if(!db.pin)return;
+ const converted=[];
+ for(const m of db.messages){converted.push({id:m.id,time:m.time,text:await decryptText(m,masterKey)})}
+ db.messages=converted;db.pin=null;masterKey=null;saveDB();showApp();
+}
+function crc16(bytes){
+ let crc=0xFFFF;
+ for(const b of bytes){crc^=b<<8;for(let i=0;i<8;i++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF}
+ return crc;
+}
+function bytesToBits(bytes){const bits=[];for(const b of bytes)for(let i=7;i>=0;i--)bits.push((b>>i)&1);return bits}
+function makeFrame(payload){
+ const head=[0x55,0x55,0x55,0x55,0xD3,0x91,payload.length,...payload];
+ const crc=crc16(head.slice(6));
+ return bytesToBits([...head,(crc>>8)&255,crc&255]);
+}
+async function getAudioContext(){
+ if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')await audioCtx.resume();
+ return audioCtx;
+}
+async function transmit(){
+ const text=$('outText').value.trim();if(!text){setStatus('txStatus','Сначала введи текст.');return}
+ const payload=new TextEncoder().encode(text);
+ if(payload.length>MAX_BYTES){setStatus('txStatus','Слишком длинное сообщение: максимум 120 байт UTF-8.');return}
+ if(locked)return;
+ const bits=makeFrame(payload),ctx=await getAudioContext(),sr=ctx.sampleRate;
+ const nPer=Math.round(SYMBOL*sr),buffer=ctx.createBuffer(1,nPer*bits.length,sr),data=buffer.getChannelData(0);
+ let phase=0;
+ for(let i=0;i<bits.length;i++){
+  const freq=bits[i]?TX1:TX0,step=2*Math.PI*freq/sr,base=i*nPer;
+  for(let j=0;j<nPer;j++){
+   const edge=Math.min(1,j/(sr*.0015),(nPer-1-j)/(sr*.0015));
+   data[base+j]=Math.sin(phase)*0.72*Math.max(0,edge);
+   phase+=step;if(phase>Math.PI*2)phase-=Math.PI*2;
+  }
+ }
+ if(txSource){try{txSource.stop()}catch(e){}}
+ txSource=ctx.createBufferSource();txSource.buffer=buffer;txSource.connect(ctx.destination);
+ const duration=buffer.duration,start=performance.now();
+ $('sendBtn').disabled=true;setStatus('txStatus','Передаю сигнал… не переключай приложение.');
+ function meter(){const p=Math.min(1,(performance.now()-start)/(duration*1000));$('txMeter').style.width=(p*100)+'%';if(p<1)txRaf=requestAnimationFrame(meter)}
+ meter();
+ txSource.onended=()=>{$('sendBtn').disabled=false;$('txMeter').style.width='100%';setStatus('txStatus','Передача завершена. Длительность: '+duration.toFixed(1)+' сек.')};
+ txSource.start();
+}
+function goertzel(x,start,count,freq){
+ const w=2*Math.PI*freq/RX_RATE,coef=2*Math.cos(w);let s0=0,s1=0,s2=0;
+ for(let i=0;i<count;i++){s0=x[start+i]+coef*s1-s2;s2=s1;s1=s0}
+ return s1*s1+s2*s2-coef*s1*s2;
+}
+function readBit(x,pos){
+ const start=pos+20,win=160;
+ if(start+win>=x.length)return null;
+ const e0=goertzel(x,start,win,TX0),e1=goertzel(x,start,win,TX1);
+ return e1>e0?1:0;
+}
+function readBits(x,pos,count){
+ const a=[];for(let i=0;i<count;i++){const b=readBit(x,pos+i*200);if(b===null)return null;a.push(b)}return a;
+}
+function bitsToByte(bits,at){let v=0;for(let i=0;i<8;i++)v=(v<<1)|bits[at+i];return v}
+function decodeSamples(samples,sourceRate){
+ const ratio=sourceRate/RX_RATE,n=Math.floor(samples.length/ratio),x=new Float32Array(n);
+ for(let j=0;j<n;j++){const a=Math.floor(j*ratio),b=Math.min(samples.length,Math.floor((j+1)*ratio));let sum=0;for(let k=a;k<b;k++)sum+=samples[k];x[j]=sum/Math.max(1,b-a)}
+ const sym=200,pre=[0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1];
+ for(let off=0;off+56*sym<x.length;off+=16){
+  const first=readBits(x,off,16);if(!first)break;
+  let score=0;for(let i=0;i<16;i++)if(first[i]===pre[i])score++;
+  if(score<15)continue;
+  const all=readBits(x,off,48);if(!all)continue;
+  let full=0;for(let i=0;i<32;i++)if(all[i]===(i%2))full++;
+  if(full<29)continue;
+  const sync=[1,1,0,1,0,0,1,1,1,0,0,1,0,0,0,1]; // D3 91
+  let ok=true;for(let i=0;i<16;i++)if(all[32+i]!==sync[i]){ok=false;break}
+  if(!ok)continue;
+  const lenBits=readBits(x,off+48*sym,8);if(!lenBits)continue;
+  const len=bitsToByte(lenBits,0);if(len<1||len>MAX_BYTES)continue;
+  const total=56+len*8+16;
+  const bits=readBits(x,off,total);if(!bits)continue;
+  const payload=[];for(let i=0;i<len;i++)payload.push(bitsToByte(bits,56+i*8));
+  const got=(bitsToByte(bits,56+len*8)<<8)|bitsToByte(bits,56+len*8+8);
+  const bytes=[len,...payload];if(crc16(bytes)!==got)continue;
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(payload))}catch(e){continue}
+ }
+ throw new Error('Сигнал не распознан или CRC не совпал. Попробуй поднести телефоны ближе и записать ещё раз.');
+}
+async function startRecording(){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Запись микрофона не поддерживается этим браузером или контекстом.');
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ chunks=[];let options={};
+ if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus'))options.mimeType='audio/webm;codecs=opus';
+ recorder=new MediaRecorder(stream,options);
+ recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ recorder.onstop=async()=>{
+  $('recordBtn').disabled=true;setStatus('rxStatus','Анализирую запись и ищу пакет…');
+  try{
+   const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+   const arr=await blob.arrayBuffer(),ctx=await getAudioContext(),ab=await ctx.decodeAudioData(arr);
+   const result=decodeSamples(ab.getChannelData(0),ab.sampleRate);
+   await storeMessage(result);
+   setStatus('rxStatus','Сообщение принято! CRC-16 совпал.');
+  }catch(e){setStatus('rxStatus',e.message||'Ошибка декодирования.')}
+  finally{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('recordBtn').disabled=false;$('recordBtn').textContent='● НАЧАТЬ ЗАПИСЬ С МИКРОФОНА'}
+ };
+ recorder.start();$('recordBtn').textContent='■ ОСТАНОВИТЬ ЗАПИСЬ';setStatus('rxStatus','Идёт запись… теперь передай сигнал со второго телефона.');
+}
+$('sendBtn').onclick=()=>transmit().catch(e=>setStatus('txStatus',e.message));
+$('demoBtn').onclick=()=>$('outText').value='VINGET-2026: тест акустического канала';
+$('recordBtn').onclick=async()=>{
+ if(locked)return;
+ try{if(recorder&&recorder.state==='recording'){recorder.stop()}else await startRecording()}
+ catch(e){setStatus('rxStatus',e.message||'Не удалось начать запись.')}
+};
+$('setPinBtn').onclick=async()=>{
+ try{await setNewPin($('pinInput').value);$('pinInput').value='';alert('PIN включён. Сообщения зашифрованы на этом устройстве.')}
+ catch(e){alert(e.message||'Не удалось включить PIN.')}
+};
+$('disablePinBtn').onclick=async()=>{
+ if(!db.pin)return;
+ if(!confirm('Отключить PIN и хранить сообщения без шифрования?'))return;
+ try{await disablePin();alert('PIN отключён.')}catch(e){alert('Не удалось отключить PIN. Проверьте, что хранилище разблокировано.')}
+};
+$('lockBtn').onclick=()=>{if(db.pin)showLocked()};
+$('unlockBtn').onclick=async()=>{
+ try{await unlock($('unlockPin').value)}catch(e){$('lockError').textContent='Неверный PIN или повреждённое хранилище.'}
+};
+$('clearBtn').onclick=()=>{if(confirm('Удалить все сохранённые сообщения?')){db.messages=[];saveDB();renderInbox()}};
+$('exportBtn').onclick=async()=>{
+ try{
+  const arr=[];for(const m of db.messages)arr.push({time:new Date(m.time).toISOString(),text:db.pin?await decryptText(m,masterKey):m.text});
+  const blob=new Blob([JSON.stringify(arr,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='xcortex-sounddrop-messages.json';a.click();URL.revokeObjectURL(url);
+ }catch(e){alert('Не удалось экспортировать сообщения.')}
+};
+if(db.pin)showLocked();else{locked=false;showApp()}
+})();
+</script>
+</body></html>
