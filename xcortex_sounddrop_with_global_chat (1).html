@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04050b">
+<title>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 SoundDrop Messenger v3.0 · Vinget</title>
+<style>
+:root{
+  --bg:#04050b; --text:#eaf0ff; --muted:#8e98b8;
+  --blue:#4d8dff; --cyan:#35d0ff; --violet:#9b6bff; --pink:#d46bff;
+  --ok:#4dffb0; --warn:#ffcf5c; --err:#ff6b8a;
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans Math","Cambria Math",sans-serif;
+  -webkit-font-smoothing:antialiased}
+body{
+  background:
+    radial-gradient(1100px 700px at 85% -10%,rgba(125,75,255,.30),transparent 60%),
+    radial-gradient(900px 650px at -15% 18%,rgba(40,120,255,.26),transparent 55%),
+    radial-gradient(800px 600px at 50% 120%,rgba(180,70,255,.18),transparent 60%),
+    #04050b;
+  background-attachment:fixed;
+}
+/* ---------- космический фон ---------- */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:float 18s ease-in-out infinite}
+.o1{width:260px;height:260px;left:-80px;top:40px;background:radial-gradient(circle,#2f7bff,transparent 70%)}
+.o2{width:300px;height:300px;right:-120px;top:240px;background:radial-gradient(circle,#8a4dff,transparent 70%);animation-delay:-6s}
+.o3{width:240px;height:240px;left:20%;bottom:-100px;background:radial-gradient(circle,#c24dff,transparent 70%);animation-delay:-11s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-40px) scale(1.15)}}
+.stars{position:absolute;inset:0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),
+    radial-gradient(1px 1px at 28% 62%,#bcd4ff,transparent),
+    radial-gradient(1.4px 1.4px at 47% 12%,#fff,transparent),
+    radial-gradient(1px 1px at 63% 44%,#d9c8ff,transparent),
+    radial-gradient(1.3px 1.3px at 78% 80%,#fff,transparent),
+    radial-gradient(1px 1px at 90% 26%,#bcd4ff,transparent),
+    radial-gradient(1.1px 1.1px at 8% 86%,#d9c8ff,transparent),
+    radial-gradient(1px 1px at 55% 92%,#fff,transparent),
+    radial-gradient(1.2px 1.2px at 36% 36%,#fff,transparent),
+    radial-gradient(1px 1px at 94% 58%,#fff,transparent);
+  animation:twinkle 6s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.45}to{opacity:1}}
+
+/* ---------- каркас ---------- */
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+
+/* ---------- жидкое стекло ---------- */
+.glass{position:relative;border-radius:var(--r);
+  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 45%,rgba(120,100,255,.06));
+  border:1px solid rgba(255,255,255,.11);
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04),0 14px 44px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.35);
+  padding:12px}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 55% at 18% 0%,rgba(255,255,255,.15),transparent 55%);opacity:.55}
+.glass>*{position:relative}
+
+/* ---------- шапка ---------- */
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.logo{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(77,141,255,.35),rgba(155,107,255,.35));
+  border:1px solid rgba(255,255,255,.2);box-shadow:0 0 22px rgba(95,120,255,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+h1{margin:0;font-size:17px;line-height:1.15;letter-spacing:.2px;font-weight:700;
+  background:linear-gradient(90deg,#fff,#a9c6ff 45%,#c9a7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:2px 0 0;color:var(--muted);font-size:11.5px}
+.sub b{color:#b9a3ff;font-weight:600}
+.modes{display:flex;flex-direction:column;gap:7px}
+.mode{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:9px 12px;border-radius:15px;font-size:12.5px;line-height:1.3;color:#c9d3f2;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transition:.2s}
+.mode:active{transform:scale(.99)}
+.mode.active{color:#fff;background:linear-gradient(135deg,rgba(77,141,255,.28),rgba(155,107,255,.28));
+  border-color:rgba(140,160,255,.65);box-shadow:0 0 18px rgba(100,130,255,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* ---------- приёмник ---------- */
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.title{font-size:13px;font-weight:650;display:flex;align-items:center;gap:6px}
+.chip{font-size:10.5px;font-weight:700;letter-spacing:.8px;padding:3px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:var(--muted)}
+.chip.listen{color:var(--cyan);border-color:rgba(53,208,255,.5);box-shadow:0 0 12px rgba(53,208,255,.35)}
+.chip.lock{color:var(--warn);border-color:rgba(255,207,92,.55);box-shadow:0 0 12px rgba(255,207,92,.35)}
+.chip.ok{color:var(--ok);border-color:rgba(77,255,176,.55);box-shadow:0 0 12px rgba(77,255,176,.35)}
+.chip.err{color:var(--err);border-color:rgba(255,107,138,.55)}
+.spec-wrap{margin:9px 0 8px;border-radius:16px;overflow:hidden;background:rgba(2,3,10,.65);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 0 30px rgba(70,90,255,.12)}
+canvas#spec{display:block;width:100%;height:150px}
+.rxtext{font-size:12.5px;color:#c4cdea;min-height:18px;margin-bottom:7px}
+.bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 12px var(--blue);transition:width .1s linear}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:11px 14px;border-radius:15px;font-weight:650;font-size:14px;color:#fff;
+  background:linear-gradient(135deg,#3f86ff,#8a5cff);border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 6px 24px rgba(90,100,255,.5),inset 0 1px 0 rgba(255,255,255,.4);transition:.18s;user-select:none}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45;cursor:default;box-shadow:none}
+.btn.stop{background:linear-gradient(135deg,#ff5d8f,#9b4dff)}
+.btn.block{display:block;width:100%;margin-top:10px}
+.info{margin-top:8px;color:var(--muted);font-size:11px;text-align:center}
+
+/* ---------- чат ---------- */
+#log{display:flex;flex-direction:column;gap:9px;min-height:90px}
+.empty{color:var(--muted);text-align:center;font-size:12.5px;padding:22px 8px}
+.msg{max-width:92%;padding:9px 11px;border-radius:18px;border:1px solid rgba(255,255,255,.13);animation:pop .25s ease-out;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.msg.in{align-self:flex-start;border-bottom-left-radius:6px;background:linear-gradient(145deg,rgba(155,107,255,.30),rgba(155,107,255,.10));box-shadow:0 0 18px rgba(155,107,255,.22)}
+.msg.out{align-self:flex-end;border-bottom-right-radius:6px;background:linear-gradient(145deg,rgba(77,141,255,.32),rgba(77,141,255,.10));box-shadow:0 0 18px rgba(77,141,255,.22)}
+.msg .txt{white-space:pre-wrap;word-break:break-word;font-size:14.5px}
+.msg .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:10.5px;color:#a9b3d3;flex-wrap:wrap}
+.copy{all:unset;cursor:pointer;font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);color:#e8eeff}
+.copy:active{transform:scale(.96)}
+
+/* ---------- отправка ---------- */
+.composer{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5}
+textarea{width:100%;resize:none;min-height:62px;max-height:140px;padding:10px 12px;border-radius:15px;color:var(--text);font:inherit;font-size:15px;
+  background:rgba(3,4,12,.6);border:1px solid rgba(255,255,255,.14);outline:none;box-shadow:inset 0 2px 10px rgba(0,0,0,.4);transition:.2s}
+textarea:focus{border-color:rgba(130,150,255,.75);box-shadow:inset 0 2px 10px rgba(0,0,0,.4),0 0 16px rgba(100,120,255,.35)}
+.cnt{font-size:11px;color:var(--muted);margin:6px 2px 0}
+.cnt.bad{color:var(--err)}
+.opts{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:11.5px;color:#b9c3e3;flex-wrap:wrap}
+.opts label{display:flex;align-items:center;gap:6px}
+input[type=range]{accent-color:#8f7bff;width:90px}
+input[type=checkbox]{accent-color:#8f7bff}
+details{margin-top:2px;font-size:11.5px;color:#aeb8d8}
+summary{cursor:pointer;color:#c4b5ff;list-style:none;text-align:center;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details p{margin:8px 2px 2px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#bcd4ff}
+
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:20;max-width:88vw;
+  padding:9px 14px;border-radius:14px;font-size:12.5px;text-align:center;color:#fff;opacity:0;pointer-events:none;transition:.28s;
+  background:rgba(20,22,48,.82);border:1px solid rgba(160,170,255,.4);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:380px){
+  .app{padding-left:8px;padding-right:8px}
+  .glass{padding:10px;border-radius:20px}
+  h1{font-size:15.5px}
+  .mode{font-size:12px;padding:8px 10px}
+  canvas#spec{height:132px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Messenger v3 ---------- */
+.id-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 11px}
+.id-badge{padding:7px 11px;border-radius:13px;border:1px solid rgba(120,170,255,.35);background:linear-gradient(120deg,rgba(77,141,255,.18),rgba(155,107,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.18);font-weight:750;letter-spacing:.7px}
+.small-btn{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 10px;border-radius:11px;font-size:11.5px;color:#eaf0ff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);text-align:center}
+.small-btn:active{transform:scale(.97)}
+.nav{display:flex;gap:7px;margin-bottom:10px}
+.nav button{flex:1}
+.nav .active{border-color:rgba(140,160,255,.65);background:linear-gradient(135deg,rgba(77,141,255,.28),rgba(155,107,255,.28))}
+.panel{display:none}.panel.active{display:block}
+.chat-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chat-tools .btn{flex:1;min-width:125px}
+.chat-item{display:flex;align-items:center;gap:9px;padding:11px 9px;border-radius:15px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035);margin-top:7px;cursor:pointer;min-width:0}
+.chat-item.selected{border-color:rgba(105,155,255,.6);background:rgba(77,141,255,.12)}
+.chat-main{min-width:0;flex:1}
+.chat-name{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-preview{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.chat-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:10px;color:var(--muted);flex:none}
+.unread{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#8b69ff;color:white;display:grid;place-items:center;font-weight:800}
+.chat-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.chat-head strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatLog{display:flex;flex-direction:column;gap:9px;min-height:110px;max-height:42vh;overflow-y:auto;padding:3px 1px 9px}
+.chat-empty{padding:25px 8px;text-align:center;color:var(--muted);font-size:12px}
+#chatComposer{margin-top:9px}
+#chatComposer textarea{min-height:72px}
+.form-row{display:flex;gap:8px;margin-top:9px}
+.form-row input{min-width:0;flex:1;padding:11px;border-radius:12px;color:var(--text);background:rgba(3,4,12,.6);border:1px solid rgba(255,255,255,.16);font:inherit}
+@media(max-width:380px){.id-badge{font-size:11px}.small-btn{font-size:10.5px;padding:7px 8px}.chat-item{padding:9px 7px}}
+
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><div class="stars"></div></div>
+
+<main class="app">
+
+  <!-- ===== ШАПКА + ПЕРЕКЛЮЧАТЕЛЬ ДИАПАЗОНА ===== -->
+  <header class="glass">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe0ff" stroke-width="1.8" stroke-linecap="round">
+          <path d="M5 9v6M9 6v12M13 3v18M17 7v10M21 10v4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 SoundDrop</h1>
+        <p class="sub">Messenger v3.0 · подразделение <b>Vinget</b></p>
+      </div>
+    </div>
+    <div class="id-row">
+      <span class="id-badge" id="myIdBadge">🆔 Мой код: ----</span>
+      <button type="button" class="small-btn" id="copyMyId">📋 Копировать</button>
+      <button type="button" class="small-btn" id="changeMyId">🔄 Сменить ID</button>
+    </div>
+    <div class="modes" role="radiogroup" aria-label="Частотный диапазон">
+      <button type="button" class="mode active" role="radio" aria-checked="true" data-mode="ultra">🦇 Ультразвук (17.6 – 20.4 кГц — тихий режим)</button>
+      <button type="button" class="mode" role="radio" aria-checked="false" data-mode="audible">🔊 Слышимый турбо-режим (4.0 – 7.2 кГц — максимальная дальность)</button>
+    </div>
+  </header>
+
+  <!-- ===== ПРИЁМНИК ===== -->
+  <section class="glass" aria-label="Приёмник">
+    <div class="row">
+      <div class="title">📡 Спектроанализатор эфира</div>
+      <span class="chip" id="rxChip">ОФФ</span>
+    </div>
+    <div class="spec-wrap"><canvas id="spec"></canvas></div>
+    <div class="rxtext" id="rxText">Приём выключен.</div>
+    <div class="bar"><i id="rxBar"></i></div>
+    <button type="button" class="btn block" id="btnListen">🎙️ Слушать эфир</button>
+    <div class="info" id="info">FFT 4096 · 8-канальный Multi-Tone FSK · адресация uint16 · 65 мс / байт</div>
+  </section>
+
+  <!-- ===== MESSENGER ===== -->
+  <section class="glass" aria-label="Мессенджер">
+    <div class="nav">
+      <button type="button" class="mode active" id="showChats">💬 Чаты</button>
+      <button type="button" class="mode" id="showOpenChat" disabled>✉️ Диалог</button>
+    </div>
+    <div class="panel active" id="chatsPanel">
+      <div class="row"><div class="title">💬 Мои диалоги</div><span class="chip" id="chatCount">0 ЧАТОВ</span></div>
+      <div class="chat-tools">
+        <button type="button" class="btn" id="newChatBtn">➕ Новый чат</button>
+         <button type="button" class="btn" id="openGlobalChatBtn">🌐 Общий чат</button>
+        <button type="button" class="btn danger" id="deleteChatBtn" disabled>🗑️ Удалить чат</button>
+      </div>
+      <div id="newChatForm" hidden>
+        <div class="form-row"><input id="peerCode" inputmode="numeric" maxlength="4" placeholder="Код собеседника (1000–9999)" aria-label="Код собеседника"></div>
+        <div class="form-row">
+          <input id="peerName" maxlength="40" placeholder="Имя (необязательно)" aria-label="Имя собеседника">
+          <button type="button" class="small-btn" id="createChatBtn">Создать</button>
+        </div>
+        <button type="button" class="small-btn" id="selfTestBtn" style="width:100%;margin-top:8px">🪞 Чат с самим собой (Самотест)</button>
+      </div>
+      <div id="chatList"><div class="empty">Пока нет диалогов. Создайте чат по 4-значному коду.</div></div>
+    </div>
+    <div class="panel" id="openChatPanel">
+      <div class="chat-head">
+        <button type="button" class="small-btn" id="backToChats">← Чаты</button>
+        <strong id="activeChatTitle">Диалог</strong>
+        <span class="chip" id="activePeerCode">----</span>
+      </div>
+      <div id="chatLog" aria-live="polite"><div class="chat-empty">Сообщений пока нет.</div></div>
+      <div id="chatComposer">
+        <textarea id="msg" rows="2" placeholder="Сообщение собеседнику…" autocomplete="off"></textarea>
+        <div class="cnt" id="cnt">0 / 123 байт</div>
+        <div class="bar" style="margin-top:7px"><i id="txBar"></i></div>
+        <div class="opts">
+          <label>🔈 <input type="range" id="vol" min="10" max="100" value="100" aria-label="Громкость"></label>
+          <label><input type="checkbox" id="self"> самотест (не глушить микрофон при передаче)</label>
+        </div>
+        <button type="button" class="btn block" id="btnSend">📡 Отправить по звуку</button>
+      </div>
+    </div>
+    <details>
+      <summary>ℹ️ Протокол и принцип работы</summary>
+      <p>Пакет: <code>[преамбула][длина][ID получателя: uint16; 65535 = всем][ID отправителя: uint16][текст CP1251/UTF-8][CRC-8]</code>.
+      8 параллельных тонов Multi-Tone FSK передают байт за 65 мс; плавные края импульсов формируются окном Ханна.
+      Длина ограничена 123 байтами текста, чтобы вместить адреса и CRC в 7-битное поле длины.</p>
+    </details>
+  </section>
+</main>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   𝕏ℂ𝕆ℝ𝕋𝔼𝕏 SoundDrop Messenger v3.0 — Vinget
+   Передача: 8 параллельных тонов (multi-tone FSK), 1 байт за 65 мс.
+   Приём:   скользящее ДПФ (sliding DFT) по 10 тонам + синхронизация по преамбуле;
+            AnalyserNode (fftSize = 4096) — живой спектр на canvas.
+   ===================================================================== */
+
+/* ---------------------- Константы протокола ---------------------- */
+const SYMBOL_MS = 65;          // длительность одного импульса (байта)
+const RAMP_MS   = 6;           // плавное нарастание/спад (окно Ханна)
+const MAX_BYTES = 123;         // 7 бит длины + 1 бит флага кодировки
+const BROADCAST_ID = 0xFFFF;   // специальный адрес: всем устройствам в зоне приёма
+const K = 10;                  // всего тонов: 8 данных + 2 маркерных
+const MARK_SLOTS = [4, 5];                 // 2 тона стартового маркера (середина полосы)
+const DATA_SLOTS = [0, 1, 2, 3, 6, 7, 8, 9]; // 8 тонов данных (бит 0..7)
+const MARK_MASK = (1 << 4) | (1 << 5);
+const ALL_MASK  = (1 << K) - 1;
+// Преамбула из 5 символов: [маркер][тишина][маркер][тишина][КАЛИБРОВКА: все 10 тонов]
+const PRE = [MARK_MASK, 0, MARK_MASK, 0, ALL_MASK];
+let PRE_ON = 0; PRE.forEach(m => { for (let k = 0; k < K; k++) if ((m >> k) & 1) PRE_ON++; });
+const PRE_OFF = PRE.length * K - PRE_ON;
+const ABS_MIN = 0.0006;        // абсолютный минимум амплитуды для захвата
+
+const MODES = {
+  ultra:   { f0: 17600, f1: 20400, view: [17000, 21000], hp: 14000, label: '🦇 17.6–20.4 кГц' },
+  audible: { f0: 4000,  f1: 7200,  view: [3500, 7700],   hp: 2800,  label: '🔊 4.0–7.2 кГц' }
+};
+function toneFreqs(m) {
+  const { f0, f1 } = MODES[m];
+  return Array.from({ length: K }, (_, k) => f0 + (f1 - f0) * k / (K - 1));
+}
+
+/* ---------------------- CRC-8 (poly 0x07) ---------------------- */
+function crc8(arr) {
+  let c = 0;
+  for (let j = 0; j < arr.length; j++) {
+    c ^= arr[j];
+    for (let i = 0; i < 8; i++) c = (c & 0x80) ? (((c << 1) ^ 0x07) & 0xFF) : ((c << 1) & 0xFF);
+  }
+  return c;
+}
+
+/* ---------------------- Кодек текста ----------------------
+   Компактный режим: ASCII + кириллица + частая пунктуация = 1 байт/символ (CP1251).
+   Иначе — UTF-8. Флаг в старшем бите байта длины. */
+const CP_PUNCT = [[0x2026,0x85],[0x2018,0x91],[0x2019,0x92],[0x201C,0x93],[0x201D,0x94],[0x2022,0x95],
+  [0x2013,0x96],[0x2014,0x97],[0x2116,0xB9],[0xAB,0xAB],[0xBB,0xBB],[0xB0,0xB0],[0xB1,0xB1],[0xB7,0xB7],
+  [0xA7,0xA7],[0xA9,0xA9],[0xAE,0xAE],[0x20AC,0x88],[0x201E,0x84],[0x2122,0x99]];
+const U2B = new Map(CP_PUNCT);
+const B2U = new Map(CP_PUNCT.map(([u, b]) => [b, u]));
+U2B.set(0x401, 0xA8); U2B.set(0x451, 0xB8); B2U.set(0xA8, 0x401); B2U.set(0xB8, 0x451);
+function toCp(cp) {
+  if (cp < 0x80) return cp;
+  if (cp >= 0x410 && cp <= 0x44F) return cp - 0x410 + 0xC0;
+  return U2B.has(cp) ? U2B.get(cp) : -1;
+}
+function fromCp(b) {
+  if (b < 0x80) return b;
+  if (b >= 0xC0) return b - 0xC0 + 0x410;
+  return B2U.get(b) || 0xFFFD;
+}
+function encodeText(text) {
+  const out = [];
+  let ok = true;
+  for (const ch of text) {
+    const b = toCp(ch.codePointAt(0));
+    if (b < 0) { ok = false; break; }
+    out.push(b);
+  }
+  if (ok) return { bytes: out, compact: true };
+  return { bytes: Array.from(new TextEncoder().encode(text)), compact: false };
+}
+function decodeBytes(bytes, compact) {
+  if (compact) return String.fromCodePoint.apply(null, bytes.map(fromCp));
+  const u8 = Uint8Array.from(bytes);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); }
+  catch (e) { return new TextDecoder('utf-8').decode(u8); }
+}
+function buildPacket(enc, recipientId, senderId) {
+  const len = (enc.compact ? 0x80 : 0) | enc.bytes.length;
+  const body = [len, (recipientId >> 8) & 0xFF, recipientId & 0xFF,
+    (senderId >> 8) & 0xFF, senderId & 0xFF].concat(enc.bytes);
+  body.push(crc8(body));
+  return body;
+}
+
+/* ---------------------- Передатчик: синтез сигнала ---------------------- */
+function buildBurst(pkt, modeKey, sr) {
+  const freqs = toneFreqs(modeKey);
+  const N = Math.round(SYMBOL_MS / 1000 * sr);
+  const R = Math.round(RAMP_MS / 1000 * sr);
+  const env = new Float32Array(N);
+  for (let i = 0; i < N; i++) {                       // окно Ханна на краях импульса
+    let e = 1;
+    if (i < R) e = 0.5 * (1 - Math.cos(Math.PI * i / R));
+    else if (i >= N - R) e = 0.5 * (1 - Math.cos(Math.PI * (N - 1 - i) / R));
+    env[i] = e;
+  }
+  const masks = PRE.slice();
+  for (const b of pkt) {
+    let m = 0;
+    for (let i = 0; i < 8; i++) if ((b >> i) & 1) m |= 1 << DATA_SLOTS[i];
+    masks.push(m);
+  }
+  const lead = Math.round(0.25 * sr), tail = Math.round(0.15 * sr);
+  const total = lead + masks.length * N + tail;
+  const out = new Float32Array(total);
+  for (let k = 0; k < K; k++) {
+    const w = 2 * Math.PI * freqs[k] / sr;
+    const ph = 2 * Math.PI * ((k * 0.618) % 1);       // разнесённые фазы — ниже пик-фактор
+    for (let s = 0; s < masks.length; s++) {
+      if (!((masks[s] >> k) & 1)) continue;
+      const o = lead + s * N;
+      for (let i = 0; i < N; i++) out[o + i] += env[i] * Math.sin(w * (o + i) + ph);
+    }
+  }
+  let peak = 0;
+  for (let i = 0; i < total; i++) { const a = Math.abs(out[i]); if (a > peak) peak = a; }
+  const g = peak > 0 ? 0.92 / peak : 1;
+  for (let i = 0; i < total; i++) out[i] *= g;
+  return { samples: out, lead: lead / sr, dur: masks.length * N / sr, symbols: masks.length };
+}
+
+/* ---------------------- Приёмник: скользящее ДПФ ----------------------
+   На каждом сэмпле обновляется комплексная сумма по окну N (=65 мс) для каждого из 10 тонов.
+   Окно длиной ровно в символ ортогонально разнесённым тонам, поэтому декодирование чистое. */
+function makeDemod(sr, modeKey, emit) {
+  const freqs = toneFreqs(modeKey);
+  const N  = Math.max(4, Math.round(SYMBOL_MS / 1000 * sr / 4) * 4);  // кратно 4 — шаг оценки
+  const Nf = SYMBOL_MS / 1000 * sr;                                   // точная длина символа
+  const IB = 32768, IM = IB - 1, inBuf = new Float32Array(IB);
+  const MR = 16384, MM = MR - 1, mags = new Float32Array(MR * K);
+  const pr = new Float64Array(K).fill(1), pi = new Float64Array(K);
+  const dr = new Float64Array(K), di = new Float64Array(K);
+  const cr = new Float64Array(K), ci = new Float64Array(K);
+  const sRe = new Float64Array(K), sIm = new Float64Array(K);
+  for (let k = 0; k < K; k++) {
+    const w = 2 * Math.PI * freqs[k] / sr;
+    dr[k] = Math.cos(w); di[k] = -Math.sin(w);
+    cr[k] = Math.cos(w * N); ci[k] = Math.sin(w * N);
+  }
+  let n = 0, noise = 0.0003, state = 0;      // 0 — поиск маркера, 1 — приём байтов
+  let acq = false, acqEnd = 0, best = -1, bestN = 0, quietUntil = 0;
+  const cal = new Float64Array(K);
+  let symIdx = 0, total = 0, bytes = [];
+
+  function stepT(j) { return bestN + Math.round((j + 1) * Nf / 4) * 4; }
+  function abort() { state = 0; acq = false; best = -1; bytes = []; quietUntil = n + 2 * N; }
+
+  function finish() {
+    const L = bytes[0] & 0x7F, compact = !!(bytes[0] & 0x80);
+    const body = bytes.slice(0, 5 + L);
+    const ok = body.length === 5 + L && crc8(body) === bytes[5 + L];
+    const recipient = (bytes[1] << 8) | bytes[2];
+    const sender = (bytes[3] << 8) | bytes[4];
+    const text = ok ? decodeBytes(bytes.slice(5, 5 + L), compact) : '';
+    const ms = (bytes.length + PRE.length) * SYMBOL_MS;
+    abort();
+    if (ok) emit({ type: 'message', text, bytes: L, compact, ms, recipient, sender });
+    else emit({ type: 'crc' });
+  }
+
+  function evalStep() {
+    const slot = (n >> 2) & MM, base = slot * K;
+    let mean = 0;
+    for (let k = 0; k < K; k++) {
+      const m = 2 * Math.sqrt(sRe[k] * sRe[k] + sIm[k] * sIm[k]) / N;
+      mags[base + k] = m; mean += m;
+    }
+    mean /= K;
+
+    if (state === 0) {
+      if (mean < 3 * noise) noise += (mean - noise) * 5e-5; else noise += (mean - noise) * 2e-6;
+      if (n < 5 * N || n < quietUntil) return;
+      const thr = Math.max(ABS_MIN, 5 * noise);
+      let on = 0, off = 0;
+      for (let s = 0; s < PRE.length; s++) {
+        const b = (((n - (PRE.length - 1 - s) * N) >> 2) & MM) * K, mk = PRE[s];
+        for (let k = 0; k < K; k++) { if ((mk >> k) & 1) on += mags[b + k]; else off += mags[b + k]; }
+      }
+      const onA = on / PRE_ON, offA = off / PRE_OFF;
+      if (onA > thr && onA > 3 * offA) {
+        if (!acq) { acq = true; acqEnd = n + (N >> 1); best = -1; }
+        const score = onA - offA;
+        if (score > best) { best = score; bestN = n; for (let k = 0; k < K; k++) cal[k] = mags[base + k]; }
+      }
+      if (acq && n >= acqEnd) {                    // маркер пойман: фиксируем тайминг
+        acq = false; state = 1; symIdx = 0; bytes = []; total = 0;
+        emit({ type: 'lock' });
+      }
+    } else {
+      if (n < stepT(symIdx)) return;
+      let b = 0;
+      for (let i = 0; i < 8; i++) { const k = DATA_SLOTS[i]; if (mags[base + k] > 0.5 * cal[k]) b |= 1 << i; }
+      bytes.push(b);
+      if (bytes.length === 1) {
+        const L = b & 0x7F;
+        if (L === 0 || L > 123) { abort(); emit({ type: 'crc' }); return; }
+        total = L + 6;                             // длина + 4 байта адресов + текст + CRC
+      }
+      emit({ type: 'progress', got: bytes.length, total });
+      symIdx++;
+      if (bytes.length >= total) finish();
+    }
+  }
+
+  return {
+    N,
+    push(chunk) {
+      for (let j = 0; j < chunk.length; j++) {
+        const x = chunk[j];
+        const xo = inBuf[(n - N) & IM];
+        inBuf[n & IM] = x;
+        for (let k = 0; k < K; k++) {
+          const tr = x - xo * cr[k], ti = -xo * ci[k];
+          const a = pr[k], b = pi[k];
+          sRe[k] += a * tr - b * ti;
+          sIm[k] += a * ti + b * tr;
+          pr[k] = a * dr[k] - b * di[k];
+          pi[k] = a * di[k] + b * dr[k];
+        }
+        n++;
+        if ((n & 3) === 0) evalStep();
+        if ((n & 2047) === 0) {
+          for (let k = 0; k < K; k++) { const m = Math.sqrt(pr[k] * pr[k] + pi[k] * pi[k]) || 1; pr[k] /= m; pi[k] /= m; }
+        }
+      }
+    },
+    hold() { if (state === 1 || acq) { abort(); emit({ type: 'abort' }); } else quietUntil = n + 2 * N; }
+  };
+}
+
+/* ====================================================================
+   ИНТЕРФЕЙС И АУДИО-ГРАФ
+   ==================================================================== */
+const $ = s => document.querySelector(s);
+const el = {
+  modes: Array.from(document.querySelectorAll('.mode[data-mode]')), cv: $('#spec'), listen: $('#btnListen'),
+  chip: $('#rxChip'), rxText: $('#rxText'), rxBar: $('#rxBar'),
+  ta: $('#msg'), cnt: $('#cnt'), send: $('#btnSend'), vol: $('#vol'), self: $('#self'),
+  txBar: $('#txBar'), info: $('#info'), toast: $('#toast'),
+  myIdBadge: $('#myIdBadge'), copyMyId: $('#copyMyId'), changeMyId: $('#changeMyId'),
+  showChats: $('#showChats'), showOpenChat: $('#showOpenChat'), chatsPanel: $('#chatsPanel'),
+  openChatPanel: $('#openChatPanel'), chatList: $('#chatList'), chatCount: $('#chatCount'),
+  newChatBtn: $('#newChatBtn'), deleteChatBtn: $('#deleteChatBtn'), newChatForm: $('#newChatForm'),
+  peerCode: $('#peerCode'), peerName: $('#peerName'), createChatBtn: $('#createChatBtn'),
+  selfTestBtn: $('#selfTestBtn'), openGlobalChatBtn: $('#openGlobalChatBtn'), backToChats: $('#backToChats'), activeChatTitle: $('#activeChatTitle'),
+  activePeerCode: $('#activePeerCode'), chatLog: $('#chatLog')
+};
+
+let mode = 'ultra';
+let actx = null, silent = null, txAn = null, rxAn = null;
+let micStream = null, micSrc = null, hp1 = null, hp2 = null, capNode = null, demod = null, workletLoaded = false;
+let listening = false, txActive = false, txT0 = 0, txLead = 0, txDur = 0, txMuteUntil = 0, okTimer = 0;
+
+/* ---------- настройки ---------- */
+const LS = 'xcortex.sounddrop.v3.settings';
+const ID_KEY = 'xcortex.sounddrop.v3.id';
+const CHATS_KEY = 'xcortex.sounddrop.v3.chats';
+function saveSettings() { try { localStorage.setItem(LS, JSON.stringify({ mode, vol: +el.vol.value, self: el.self.checked })); } catch (e) {} }
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(LS) || 'null');
+    if (!s) return;
+    if (MODES[s.mode]) mode = s.mode;
+    if (s.vol) el.vol.value = s.vol;
+    el.self.checked = !!s.self;
+  } catch (e) {}
+}
+
+/* ---------- toast ---------- */
+let toastTimer = 0;
+function toast(t) {
+  el.toast.textContent = t; el.toast.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.toast.classList.remove('show'), 3200);
+}
+
+/* ---------- аудио ---------- */
+function ensureAudio() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error('Web Audio API не поддерживается этим браузером');
+    try { actx = new AC({ latencyHint: 'interactive' }); } catch (e) { actx = new AC(); }
+    silent = actx.createGain(); silent.gain.value = 0; silent.connect(actx.destination);
+    txAn = actx.createAnalyser(); txAn.fftSize = 4096; txAn.smoothingTimeConstant = 0.5;
+    txAn.minDecibels = -95; txAn.maxDecibels = -15; txAn.connect(silent);
+  }
+  if (actx.state === 'suspended') actx.resume();
+  updateInfo();
+  return actx;
+}
+function updateInfo() {
+  if (!actx) { el.info.textContent = 'FFT 4096 · 8-канальный Multi-Tone FSK · адресация uint16 · 65 мс / байт'; return; }
+  el.info.textContent = 'Fs ' + actx.sampleRate + ' Гц · FFT 4096 · 8 тонов FSK · 65 мс / байт';
+}
+
+async function attachCapture() {
+  const feed = buf => {
+    if (!demod) return;
+    demod.push(buf);
+    if (isTxMuted()) demod.hold();
+  };
+  if (actx.audioWorklet && window.AudioWorkletNode) {
+    try {
+      if (!workletLoaded) {
+        const src = 'class Cap extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.i=0;}' +
+          'process(inputs){const c=inputs[0]&&inputs[0][0];if(c){for(let j=0;j<c.length;j++){this.b[this.i++]=c[j];' +
+          'if(this.i===1024){this.port.postMessage(this.b.slice(0));this.i=0;}}}return true;}}' +
+          "registerProcessor('xcortex-cap',Cap);";
+        const url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+        await actx.audioWorklet.addModule(url);
+        URL.revokeObjectURL(url);
+        workletLoaded = true;
+      }
+      capNode = new AudioWorkletNode(actx, 'xcortex-cap', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' });
+      capNode.port.onmessage = e => feed(e.data);
+      hp2.connect(capNode); capNode.connect(silent);
+      return;
+    } catch (err) { console.warn('AudioWorklet недоступен, использую ScriptProcessor', err); }
+  }
+  const sp = actx.createScriptProcessor(2048, 1, 1);
+  sp.onaudioprocess = e => feed(new Float32Array(e.inputBuffer.getChannelData(0)));
+  hp2.connect(sp); sp.connect(silent); capNode = sp;
+}
+
+function applyHighpass() {
+  if (!hp1) return;
+  const f = MODES[mode].hp;
+  hp1.frequency.value = f; hp2.frequency.value = f;
+}
+
+async function startListening() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast('Микрофон недоступен: откройте страницу по HTTPS или через localhost'); return;
+  }
+  try { ensureAudio(); } catch (e) { toast(e.message); return; }
+  if (mode === 'ultra' && actx.sampleRate / 2 < 20800) {
+    toast('Устройство работает на ' + actx.sampleRate + ' Гц — для ультразвука этого мало. Выберите слышимый режим.');
+  }
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }
+    });
+  } catch (e) { toast('Доступ к микрофону отклонён или недоступен'); return; }
+  const st = micStream.getAudioTracks()[0].getSettings ? micStream.getAudioTracks()[0].getSettings() : {};
+  if (st.echoCancellation || st.noiseSuppression || st.autoGainControl) {
+    toast('Браузер оставил включённой обработку звука — приём ультразвука может быть хуже');
+  }
+  micSrc = actx.createMediaStreamSource(micStream);
+  hp1 = actx.createBiquadFilter(); hp1.type = 'highpass'; hp1.Q.value = 0.707;
+  hp2 = actx.createBiquadFilter(); hp2.type = 'highpass'; hp2.Q.value = 0.707;
+  applyHighpass();
+  rxAn = actx.createAnalyser(); rxAn.fftSize = 4096; rxAn.smoothingTimeConstant = 0.5;
+  rxAn.minDecibels = -105; rxAn.maxDecibels = -35;
+  micSrc.connect(hp1); hp1.connect(hp2); hp2.connect(rxAn); rxAn.connect(silent);
+  demod = makeDemod(actx.sampleRate, mode, onDemod);
+  await attachCapture();
+  listening = true;
+  setRx('listen', '👂 Слушаю эфир… ждём стартовый маркер', 0);
+  el.listen.textContent = '⏹ Остановить приём'; el.listen.classList.add('stop');
+}
+
+function stopListening() {
+  try { if (capNode) { capNode.disconnect(); if (capNode.port) capNode.port.onmessage = null; if ('onaudioprocess' in capNode) capNode.onaudioprocess = null; } } catch (e) {}
+  try { if (micSrc) micSrc.disconnect(); if (hp1) hp1.disconnect(); if (hp2) hp2.disconnect(); if (rxAn) rxAn.disconnect(); } catch (e) {}
+  if (micStream) micStream.getTracks().forEach(t => t.stop());
+  micStream = micSrc = hp1 = hp2 = rxAn = capNode = demod = null;
+  listening = false; clearTimeout(okTimer);
+  setRx('off', 'Приём выключен.', 0);
+  el.listen.textContent = '🎙️ Слушать эфир'; el.listen.classList.remove('stop');
+}
+
+function isTxMuted() { return !el.self.checked && performance.now() < txMuteUntil; }
+
+/* ---------- события приёмника ---------- */
+function setRx(state, text, prog) {
+  el.chip.className = 'chip ' + state;
+  el.chip.textContent = { off: 'ОФФ', listen: 'ЭФИР', lock: 'ЗАХВАТ', ok: 'ПРИНЯТО', err: 'ОШИБКА' }[state];
+  el.rxText.textContent = text;
+  el.rxBar.style.width = Math.round((prog || 0) * 100) + '%';
+}
+function backToListen(delay) {
+  clearTimeout(okTimer);
+  okTimer = setTimeout(() => { if (listening) setRx('listen', '👂 Слушаю эфир… ждём стартовый маркер', 0); }, delay);
+}
+function onDemod(ev) {
+  if (!listening) return;
+  switch (ev.type) {
+    case 'lock': setRx('lock', '🎯 Маркер пойман — приём байтов…', 0.02); break;
+    case 'progress': setRx('lock', '📥 Принято байт: ' + ev.got + ' из ' + ev.total, ev.got / ev.total); break;
+    case 'abort': setRx('listen', '👂 Слушаю эфир… ждём стартовый маркер', 0); break;
+    case 'crc': setRx('err', '⚠️ Контрольная сумма CRC-8 не сошлась — повторите отправку', 0); toast('Ошибка CRC-8: пакет повреждён'); backToListen(3500); break;
+    case 'message':
+      if (ev.recipient !== myId && ev.recipient !== BROADCAST_ID) {
+        setRx('listen', 'Пойман чужой пакет для #' + ev.recipient + ' — пропущен', 0);
+        backToListen(2000); return;
+      }
+      const chat = ev.recipient === BROADCAST_ID
+         ? ensureChat('0000', '🌐 Общий чат')
+         : ensureChat(ev.sender, 'Абонент #' + ev.sender);
+      appendStoredMessage(chat, {
+        dir: 'in', text: ev.text, time: Date.now(), mode: mode,
+        meta: ev.bytes + ' байт' + (ev.compact ? ' (CP1251)' : ' (UTF-8)') + ' · CRC-8 ✓'
+      });
+      if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) {} }
+      renderChats();
+      if (activeChatId === (ev.recipient === BROADCAST_ID ? '0000' : String(ev.sender))) renderOpenChat();
+      setRx('ok', ev.recipient === BROADCAST_ID
+         ? '🌐 Общее сообщение от #' + ev.sender + ' принято · CRC-8 ✓'
+         : '✅ Сообщение для #' + myId + ' от #' + ev.sender + ' принято · CRC-8 ✓', 1);
+      backToListen(2500); break;
+  }
+}
+
+/* ---------- локальный мессенджер ---------- */
+function randomId() { return 1000 + Math.floor(Math.random() * 9000); }
+function loadMyId() {
+  let n = 0;
+  try { n = Number(localStorage.getItem(ID_KEY)); } catch (e) {}
+  if (!Number.isInteger(n) || n < 1000 || n > 9999) {
+    n = randomId();
+    try { localStorage.setItem(ID_KEY, String(n)); } catch (e) {}
+  }
+  return n;
+}
+let myId = loadMyId(), chats = [], activeChatId = null;
+function persistChats() {
+  try { localStorage.setItem(CHATS_KEY, JSON.stringify(chats)); }
+  catch (e) { toast('Не удалось сохранить историю: хранилище браузера переполнено'); }
+}
+function loadChats() {
+  try {
+    const data = JSON.parse(localStorage.getItem(CHATS_KEY) || '[]');
+    if (Array.isArray(data)) chats = data.filter(c => c && /^(?:\d{4}|0000)$/.test(String(c.id)) && Array.isArray(c.messages));
+  } catch (e) { chats = []; }
+}
+function updateIdBadge() { el.myIdBadge.textContent = '🆔 Мой код: ' + myId; }
+function ensureChat(peerId, name) {
+  const id = String(peerId).padStart(4, '0');
+  let c = chats.find(x => x.id === id);
+  if (!c) { c = { id, name: name || ('Абонент #' + id), unread: 0, messages: [], updated: Date.now() }; chats.push(c); }
+  else if (name && (!c.name || c.name === 'Абонент #' + id)) c.name = name;
+  return c;
+}
+function appendStoredMessage(chat, m) {
+  chat.messages.push(m);
+  if (chat.messages.length > 500) chat.messages.splice(0, chat.messages.length - 500);
+  chat.updated = m.time || Date.now();
+  if (m.dir === 'in' && activeChatId !== chat.id) chat.unread = (chat.unread || 0) + 1;
+  persistChats();
+}
+function fmtTime(t) { return new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
+function renderChats() {
+  el.chatCount.textContent = chats.length + ' ЧАТОВ';
+  el.deleteChatBtn.disabled = !activeChatId || !chats.some(c => c.id === activeChatId);
+  el.chatList.replaceChildren();
+  if (!chats.length) {
+    const e = document.createElement('div'); e.className = 'empty';
+    e.textContent = 'Пока нет диалогов. Создайте чат по 4-значному коду.'; el.chatList.append(e); return;
+  }
+  chats.sort((a,b) => (b.updated || 0) - (a.updated || 0));
+  chats.forEach(c => {
+    const item = document.createElement('div'); item.className = 'chat-item' + (activeChatId === c.id ? ' selected' : '');
+    const main = document.createElement('div'); main.className = 'chat-main';
+    const name = document.createElement('div'); name.className = 'chat-name'; name.textContent = c.name + ' · #' + c.id;
+    const preview = document.createElement('div'); preview.className = 'chat-preview';
+    const last = c.messages[c.messages.length - 1];
+    preview.textContent = last ? ((last.dir === 'out' ? 'Вы: ' : '') + last.text) : 'Нет сообщений';
+    const side = document.createElement('div'); side.className = 'chat-side';
+    const time = document.createElement('span'); time.textContent = last ? fmtTime(last.time) : ''; side.append(time);
+    if (c.unread) { const badge = document.createElement('span'); badge.className = 'unread'; badge.textContent = c.unread > 99 ? '99+' : c.unread; side.append(badge); }
+    main.append(name, preview); item.append(main, side); item.addEventListener('click', () => openChat(c.id)); el.chatList.append(item);
+  });
+}
+function renderOpenChat() {
+  const c = chats.find(x => x.id === activeChatId); if (!c) return;
+  el.activeChatTitle.textContent = c.name; el.activePeerCode.textContent = c.id === '0000' ? 'ВСЕМ' : '#' + c.id;
+   el.ta.placeholder = c.id === '0000' ? 'Сообщение всем в эфир…' : 'Сообщение собеседнику…';
+   el.send.textContent = c.id === '0000' ? '🌐 Отправить всем по звуку' : '📡 Отправить по звуку';
+  el.chatLog.replaceChildren();
+  if (!c.messages.length) {
+    const e = document.createElement('div'); e.className = 'chat-empty'; e.textContent = 'Сообщений пока нет. Напишите первое сообщение.'; el.chatLog.append(e);
+  } else c.messages.forEach(m => {
+    const d = document.createElement('div'); d.className = 'msg ' + (m.dir === 'out' ? 'out' : 'in');
+    const t = document.createElement('div'); t.className = 'txt'; t.textContent = m.text;
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const info = document.createElement('span'); info.textContent = fmtTime(m.time) + ' · ' + (m.mode === 'audible' ? '🔊' : '🦇') + ' · ' + (m.meta || (m.dir === 'out' ? 'отправлено' : 'принято'));
+    const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'copy'; cp.textContent = '📋 Скопировать';
+    cp.addEventListener('click', () => copyText(m.text, cp)); meta.append(info, cp); d.append(t, meta); el.chatLog.append(d);
+  });
+  el.chatLog.scrollTop = el.chatLog.scrollHeight; c.unread = 0; persistChats(); el.deleteChatBtn.disabled = false;
+}
+function showPanel(which) {
+  const open = which === 'open';
+  el.chatsPanel.classList.toggle('active', !open); el.openChatPanel.classList.toggle('active', open);
+  el.showChats.classList.toggle('active', !open); el.showOpenChat.classList.toggle('active', open);
+  el.showOpenChat.disabled = !activeChatId;
+}
+function openChat(id) { activeChatId = String(id); renderOpenChat(); renderChats(); showPanel('open'); onInput(); }
+function newChat(peer, name) {
+  const id = Number(peer);
+  if (!Number.isInteger(id) || id < 1000 || id > 9999) { toast('Введите корректный 4-значный код (1000–9999)'); return; }
+  const c = ensureChat(id, name.trim() || ('Абонент #' + id));
+  persistChats(); renderChats(); openChat(c.id); el.newChatForm.hidden = true; el.peerCode.value = ''; el.peerName.value = '';
+}
+function copyText(t, btn) {
+  const done = () => { if (btn) { const old = btn.textContent; btn.textContent = '✅ Скопировано'; setTimeout(() => { btn.textContent = old; }, 1400); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(() => fallbackCopy(t, done));
+  else fallbackCopy(t, done);
+}
+function fallbackCopy(t, done) {
+  const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0;left:-999px';
+  document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (_) {} a.remove(); done();
+}
+
+/* ---------- отправка адресного пакета ---------- */
+function estimate(text) {
+  const enc = text ? encodeText(text) : { bytes: [], compact: true };
+  return { enc, n: enc.bytes.length, secs: (PRE.length + 6 + enc.bytes.length) * SYMBOL_MS / 1000 };
+}
+function onInput() {
+  const { n, secs } = estimate(el.ta.value);
+  el.cnt.textContent = n + ' / ' + MAX_BYTES + ' байт' + (n ? ' · ≈ ' + secs.toFixed(1) + ' с эфира' : '');
+  el.cnt.classList.toggle('bad', n > MAX_BYTES);
+  el.send.disabled = txActive || n === 0 || n > MAX_BYTES || !activeChatId;
+}
+function send() {
+  const text = el.ta.value.trim(); if (!text || txActive) return;
+  const chat = chats.find(c => c.id === activeChatId);
+  if (!chat) { toast('Сначала откройте или создайте чат'); return; }
+  const { enc, n } = estimate(text);
+  if (n > MAX_BYTES) { toast('Слишком длинно: максимум ' + MAX_BYTES + ' байт'); return; }
+  try { ensureAudio(); } catch (e) { toast(e.message); return; }
+  const sr = actx.sampleRate;
+  if (mode === 'ultra' && sr / 2 < 20800) { toast('Устройство работает на ' + sr + ' Гц — ультразвук недоступен. Выберите слышимый режим.'); return; }
+  const recipientId = chat.id === '0000' ? BROADCAST_ID : Number(chat.id);
+   const burst = buildBurst(buildPacket(enc, recipientId, myId), mode, sr);
+  const buf = actx.createBuffer(1, burst.samples.length, sr); buf.getChannelData(0).set(burst.samples);
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const g = actx.createGain(); g.gain.value = Math.pow(+el.vol.value / 100, 1.5);
+  src.connect(g); g.connect(actx.destination); g.connect(txAn);
+  txT0 = actx.currentTime + 0.05; txLead = burst.lead; txDur = burst.dur; txActive = true;
+  txMuteUntil = performance.now() + (0.05 + buf.duration) * 1000 + 450; src.start(txT0);
+  const saved = { dir: 'out', text, time: Date.now(), mode, meta: n + ' байт · ' + burst.dur.toFixed(1) + ' с · передача…' };
+  appendStoredMessage(chat, saved); renderOpenChat(); renderChats();
+  src.onended = () => {
+    txActive = false; el.txBar.style.width = '0%';
+    saved.meta = n + ' байт · ' + burst.dur.toFixed(1) + ' с · ' + (chat.id === '0000' ? 'отправлено всем ✓' : 'отправлено ✓');
+    persistChats(); renderOpenChat(); el.send.textContent = chat.id === '0000' ? '🌐 Отправить всем по звуку' : '📡 Отправить по звуку'; onInput();
+  };
+  el.ta.value = ''; el.send.textContent = '📡 Передача…'; onInput();
+}
+
+/* ---------- выбор диапазона ---------- */
+function setMode(m, silentToast) {
+  if (!MODES[m]) return;
+  mode = m;
+  el.modes.forEach(b => { const a = b.dataset.mode === m; b.classList.toggle('active', a); b.setAttribute('aria-checked', a ? 'true' : 'false'); });
+  saveSettings();
+  if (listening && actx) { applyHighpass(); demod = makeDemod(actx.sampleRate, mode, onDemod); setRx('listen', '👂 Слушаю эфир… ждём стартовый маркер', 0); }
+  if (!silentToast) toast(m === 'ultra' ? 'Режим: ультразвук 17.6–20.4 кГц' : 'Режим: слышимый турбо 4.0–7.2 кГц');
+}
+
+/* ---------- спектр на canvas ---------- */
+const g2 = el.cv.getContext('2d');
+let cw = 1, chh = 1, dpr = 1;
+const fbuf = new Uint8Array(2048);   // frequencyBinCount для fftSize = 4096
+function resizeCv() {
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const r = el.cv.getBoundingClientRect();
+  cw = Math.max(1, Math.round(r.width * dpr)); chh = Math.max(1, Math.round(r.height * dpr));
+  el.cv.width = cw; el.cv.height = chh;
+}
+function drawSpectrum() {
+  g2.clearRect(0, 0, cw, chh);
+  const [lo, hi] = MODES[mode].view;
+  g2.lineWidth = dpr;
+  g2.strokeStyle = 'rgba(255,255,255,.06)';
+  for (let i = 1; i < 4; i++) { const y = chh * i / 4; g2.beginPath(); g2.moveTo(0, y); g2.lineTo(cw, y); g2.stroke(); }
+  const fr = toneFreqs(mode);
+  g2.setLineDash([3 * dpr, 4 * dpr]);
+  fr.forEach((f, k) => {
+    const x = (f - lo) / (hi - lo) * cw;
+    g2.strokeStyle = MARK_SLOTS.indexOf(k) >= 0 ? 'rgba(200,130,255,.6)' : 'rgba(80,170,255,.3)';
+    g2.beginPath(); g2.moveTo(x, 0); g2.lineTo(x, chh); g2.stroke();
+  });
+  g2.setLineDash([]);
+  g2.fillStyle = 'rgba(200,210,240,.65)'; g2.font = (10 * dpr) + 'px system-ui,sans-serif';
+  [[lo, 'left'], [(lo + hi) / 2, 'center'], [hi, 'right']].forEach(([f, al]) => {
+    g2.textAlign = al; g2.fillText((f / 1000).toFixed(1) + ' кГц', al === 'left' ? 4 * dpr : al === 'right' ? cw - 4 * dpr : cw / 2, chh - 4 * dpr);
+  });
+  const an = txActive ? txAn : (listening ? rxAn : null);
+  if (!an || !actx) {
+    g2.textAlign = 'center'; g2.fillStyle = 'rgba(180,195,235,.55)'; g2.font = (11.5 * dpr) + 'px system-ui,sans-serif';
+    g2.fillText('Здесь появится невидимый спектр', cw / 2, chh / 2 - 4 * dpr);
+    g2.fillText('Нажмите «Слушать эфир»', cw / 2, chh / 2 + 13 * dpr);
+    return;
+  }
+  an.getByteFrequencyData(fbuf);
+  const binHz = actx.sampleRate / an.fftSize;
+  const step = Math.max(1, Math.round(dpr));
+  g2.beginPath(); g2.moveTo(0, chh);
+  for (let x = 0; x <= cw; x += step) {
+    const f = lo + (hi - lo) * x / cw, bi = f / binHz, i0 = Math.floor(bi), fr_ = bi - i0;
+    const a = fbuf[i0] || 0, b = fbuf[i0 + 1] || 0;
+    const v = (a + (b - a) * fr_) / 255;
+    g2.lineTo(x, chh - Math.pow(v, 1.35) * chh * 0.92 - 2 * dpr);
+  }
+  g2.lineTo(cw, chh); g2.closePath();
+  const grad = g2.createLinearGradient(0, 0, 0, chh);
+  grad.addColorStop(0, 'rgba(212,107,255,.85)'); grad.addColorStop(.5, 'rgba(110,120,255,.55)'); grad.addColorStop(1, 'rgba(53,208,255,.12)');
+  g2.fillStyle = grad; g2.fill();
+  g2.strokeStyle = 'rgba(190,225,255,.95)'; g2.lineWidth = 1.4 * dpr; g2.stroke();
+}
+function frame() {
+  requestAnimationFrame(frame);
+  drawSpectrum();
+  if (txActive && actx) {
+    const p = (actx.currentTime - txT0 - txLead) / txDur;
+    const q = Math.max(0, Math.min(1, p));
+    el.txBar.style.width = (q * 100).toFixed(1) + '%';
+    el.send.textContent = '📡 Передача… ' + Math.round(q * 100) + '%';
+  }
+}
+
+/* ---------- интеграция с экосистемой Vinget: #text=... ---------- */
+function takeHash() {
+  const h = location.hash;
+  if (!h || h.length < 2) return;
+  let t = null;
+  try { t = new URLSearchParams(h.slice(1)).get('text'); } catch (e) {}
+  if (t === null) {
+    const m = /^#text=([\s\S]*)$/.exec(h);
+    if (m) { try { t = decodeURIComponent(m[1]); } catch (e) { t = m[1]; } }
+  }
+  if (t) {
+    el.ta.value = t; onInput();
+    toast('📥 Текст получен из экосистемы Vinget (VisionScan / TriVault)');
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
+}
+
+/* ---------- запуск ---------- */
+el.modes.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+el.listen.addEventListener('click', () => { listening ? stopListening() : startListening(); });
+el.send.addEventListener('click', send);
+el.showChats.addEventListener('click', () => { showPanel('chats'); renderChats(); });
+el.showOpenChat.addEventListener('click', () => { if (activeChatId) { showPanel('open'); renderOpenChat(); } });
+el.backToChats.addEventListener('click', () => { showPanel('chats'); renderChats(); });
+el.newChatBtn.addEventListener('click', () => { el.newChatForm.hidden = !el.newChatForm.hidden; });
+el.openGlobalChatBtn.addEventListener('click', () => {
+   const c = ensureChat('0000', '🌐 Общий чат');
+   persistChats(); renderChats(); openChat(c.id);
+ });
+el.createChatBtn.addEventListener('click', () => newChat(el.peerCode.value.trim(), el.peerName.value));
+el.peerCode.addEventListener('input', () => { el.peerCode.value = el.peerCode.value.replace(/\\D/g, '').slice(0, 4); });
+el.peerCode.addEventListener('keydown', e => { if (e.key === 'Enter') newChat(el.peerCode.value, el.peerName.value); });
+el.selfTestBtn.addEventListener('click', () => newChat(myId, 'Самотест · я'));
+el.deleteChatBtn.addEventListener('click', () => {
+  const c = chats.find(x => x.id === activeChatId);
+  if (!c || !confirm('Удалить чат с ' + c.name + ' (#' + c.id + ') и всю его историю?')) return;
+  chats = chats.filter(x => x.id !== activeChatId); activeChatId = null;
+  persistChats(); renderChats(); showPanel('chats'); onInput();
+});
+el.copyMyId.addEventListener('click', () => copyText(String(myId), el.copyMyId));
+el.changeMyId.addEventListener('click', () => {
+  if (!confirm('Сменить личный ID? Старый код больше не будет адресом этого устройства.')) return;
+  myId = randomId(); try { localStorage.setItem(ID_KEY, String(myId)); } catch (e) {}
+  updateIdBadge(); toast('Новый личный код: ' + myId);
+});
+el.ta.addEventListener('input', onInput);
+el.ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
+el.vol.addEventListener('input', saveSettings);
+el.self.addEventListener('change', saveSettings);
+window.addEventListener('resize', resizeCv);
+window.addEventListener('hashchange', takeHash);
+
+loadSettings();
+loadChats();
+updateIdBadge();
+renderChats();
+showPanel('chats');
+setMode(mode, true);
+resizeCv();
+onInput();
+takeHash();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
